@@ -19,7 +19,7 @@ COPY requirements.txt ./requirements.txt
 RUN python3 -m venv venv && \
     . venv/bin/activate && \
     pip install --upgrade pip && \
-    pip install -r requirements.txt
+    pip install --prefer-binary -r requirements.txt
 
 COPY . .
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
