@@ -1,0 +1,6 @@
+.git
+.github
+models
+*.md
+assets
+.idea

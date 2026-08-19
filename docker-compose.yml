@@ -1,0 +1,18 @@
+services:
+  supir:
+    container_name: supir-webui
+    image: ghcr.io/doubtfulturnip/supir-docker:latest
+    restart: unless-stopped
+    ports:
+      - "3001:6688"
+    volumes:
+      - "./models:/workspace/models"
+    environment:
+      - SUPIR_SKIP_MODEL_DOWNLOAD=0
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
