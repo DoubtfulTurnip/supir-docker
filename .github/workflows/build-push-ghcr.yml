@@ -68,7 +68,9 @@ jobs:
           image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
           format: table
           severity: CRITICAL,HIGH
+          scanners: vuln
           exit-code: "0"
+          timeout: 15m0s
         # Informational for now (exit-code 0), scan runs after push since this
         # is a single-build pipeline to conserve runner disk space. Tighten to
         # fail the build (and scan before push) once the wider Trivy rollout
