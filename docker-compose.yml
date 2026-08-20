@@ -4,15 +4,12 @@ services:
     image: ghcr.io/doubtfulturnip/supir-docker:latest
     restart: unless-stopped
     ports:
-      - "3001:6688"
+      - "127.0.0.1:3001:6688"
     volumes:
       - "./models:/workspace/models"
     environment:
-      - SUPIR_SKIP_MODEL_DOWNLOAD=0
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+      SUPIR_SKIP_MODEL_DOWNLOAD: ${SUPIR_SKIP_MODEL_DOWNLOAD:-0}
+      HF_HUB_DOWNLOAD_TIMEOUT: ${HF_HUB_DOWNLOAD_TIMEOUT:-600}
+      HF_MAX_WORKERS: ${HF_MAX_WORKERS:-2}
+      HF_TOKEN: ${HF_TOKEN:-}
+    gpus: all

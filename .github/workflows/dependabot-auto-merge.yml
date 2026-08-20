@@ -5,7 +5,7 @@ on: pull_request
 jobs:
   auto-merge:
     if: github.actor == 'dependabot[bot]'
-    uses: DoubtfulTurnip/.github/.github/workflows/dependabot-auto-merge.yml@main
+    uses: DoubtfulTurnip/.github/.github/workflows/dependabot-auto-merge.yml@3038430db4d046feec65e21a8e18f2d3cb83bd17
     permissions:
       contents: write
       pull-requests: write

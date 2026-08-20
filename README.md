@@ -28,17 +28,42 @@ into a volume mount instead. The image published to
 `ghcr.io/doubtfulturnip/supir-docker` is kept **private** for the same
 reason. Keep it that way unless the licence terms change.
 
-## Running locally
+## Running under WSL 2
+
+This image requires an NVIDIA GPU and a current Windows NVIDIA driver with
+WSL CUDA support. Docker Desktop must have **Use the WSL 2 based engine** and
+integration for your distribution enabled. Before downloading any models,
+verify GPU passthrough from a WSL terminal:
 
 ```bash
+docker run --rm --gpus all nvidia/cuda:13.0.2-base-ubuntu24.04 nvidia-smi
+```
+
+Clone the repository into the Linux filesystem (for example `~/src`), not
+under `/mnt/c`; model metadata and container bind mounts are substantially
+slower on Windows-mounted filesystems.
+
+```bash
+mkdir -p ~/src && cd ~/src
 git clone https://github.com/DoubtfulTurnip/supir-docker.git
 cd supir-docker
 docker compose up -d
 ```
 
-The webui will be available on port 3001 once model downloads finish (watch
-`docker compose logs -f supir`). Models land in `./models`, which is
-git-ignored and persists across container restarts.
+The web UI will be available at <http://localhost:3001> once model downloads
+finish (watch `docker compose logs -f supir`). It is bound to localhost by
+default. Models land in `./models`, which is git-ignored and persists across
+container recreation. Downloads are restricted to required files, pinned to
+reviewed revisions, resumable, and only marked complete after validation.
+
+For slow links, tune `HF_HUB_DOWNLOAD_TIMEOUT` and `HF_MAX_WORKERS` in a local
+`.env` file. A Hugging Face token can be supplied as `HF_TOKEN`; never commit
+that file. To use pre-populated models, set `SUPIR_SKIP_MODEL_DOWNLOAD=1`;
+startup still validates every required file.
+
+Allow substantial free space for the image and model volume. Do not remove
+`./models` when recreating the container unless you intend to download the
+weights again.
 
 ## Pulling the built image
 

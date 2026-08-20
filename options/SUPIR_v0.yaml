@@ -151,10 +151,9 @@ model:
 
 # Default Checkpoint
 #SDXL_CKPT: /workspace/SUPIR/models/SDXL base 1.0_0.9vae/sd_xl_base_1.0_0.9vae.safetensors
-# Alternate Checkpoint
-SDXL_CKPT: /workspace/SUPIR/models/Optional/Juggernaut-X-RunDiffusion-NSFW.safetensors
-SUPIR_CKPT_F: /workspace/SUPIR/models/Supir-Models/SUPIR-v0F/SUPIR-v0F.ckpt
-SUPIR_CKPT_Q: /workspace/SUPIR/models/Supir-Models/SUPIR-v0Q/SUPIR-v0Q.ckpt
+SDXL_CKPT: /workspace/models/SDXL base 1.0_0.9vae/sd_xl_base_1.0_0.9vae.safetensors
+SUPIR_CKPT_F: /workspace/models/Supir-Models/SUPIR-v0F/SUPIR-v0F.ckpt
+SUPIR_CKPT_Q: /workspace/models/Supir-Models/SUPIR-v0Q/SUPIR-v0Q.ckpt
 SUPIR_CKPT: ~
 
 default_setting:

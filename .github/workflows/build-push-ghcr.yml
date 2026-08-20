@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    uses: DoubtfulTurnip/.github/.github/workflows/docker-build-ghcr.yml@main
+    uses: DoubtfulTurnip/.github/.github/workflows/docker-build-ghcr.yml@3038430db4d046feec65e21a8e18f2d3cb83bd17
     with:
       free-disk-space: true
     permissions:
