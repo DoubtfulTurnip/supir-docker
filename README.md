@@ -59,7 +59,13 @@ reviewed revisions, resumable, and only marked complete after validation.
 For slow links, tune `HF_HUB_DOWNLOAD_TIMEOUT` and `HF_MAX_WORKERS` in a local
 `.env` file. A Hugging Face token can be supplied as `HF_TOKEN`; never commit
 that file. To use pre-populated models, set `SUPIR_SKIP_MODEL_DOWNLOAD=1`;
-startup still validates every required file.
+startup still validates every required file. See `.env.example` for the full
+list of supported variables and their defaults.
+
+If you keep a long-lived local checkout, `git pull` before reporting an env
+var as "not working" — `docker-compose.yml` occasionally gains new variables
+(most recently `HF_TOKEN`), and an older local copy will silently ignore
+anything set in `.env` that it doesn't declare.
 
 Allow substantial free space for the image and model volume. Do not remove
 `./models` when recreating the container unless you intend to download the
