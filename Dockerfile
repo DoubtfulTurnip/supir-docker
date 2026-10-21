@@ -15,16 +15,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Application code only - no model weights are baked into the image.
 # Weights are downloaded at container start into a mounted volume (see docker/entrypoint.sh),
 # in line with the SUPIR licence's non-commercial redistribution terms.
-COPY requirements.txt ./requirements.txt
+COPY requirements.txt requirements-pillow.txt ./
 RUN python3 -m venv venv && \
     . venv/bin/activate && \
     pip install --upgrade 'pip>=26.0' && \
-    pip install --prefer-binary -r requirements.txt
+    pip install --prefer-binary -r requirements.txt && \
+    pip install --no-deps -r requirements-pillow.txt
 
 COPY . .
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+# gradio caps Pillow below 13, but every Pillow 12 release has open advisories fixed only in 13.
+# requirements-pillow.txt installs Pillow 13 on top, so that one known pin is ignored here.
 RUN chmod +x /usr/local/bin/entrypoint.sh && mkdir -p ${SUPIR_MODELS_DIR} && \
-    /workspace/venv/bin/python -m pip check
+    out=$(/workspace/venv/bin/python -m pip check 2>&1 | grep -v -e '^No broken requirements' -e '^gradio .* requirement pillow' || true) && \
+    if [ -n "$out" ]; then echo "$out"; exit 1; fi
 
 EXPOSE 6688
 
