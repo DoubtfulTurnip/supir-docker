@@ -21,7 +21,7 @@ ninja==1.11.1
 omegaconf==2.3.0
 open-clip-torch==3.2.0
 opencv-python-headless==4.11.0.86
-pandas==2.3.2
+pandas==2.3.3
 PyYAML==6.0.2
 scipy==1.16.1
 tqdm==4.67.1
