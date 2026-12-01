@@ -10,7 +10,7 @@ torchvision==0.28.0
 transformers==5.15.1
 accelerate==1.15.0
 scikit-learn==1.7.2
-einops==0.7.0
+einops==0.8.2
 einops-exts==0.0.4
 timm==1.0.19
 openai-clip==1.0.1
