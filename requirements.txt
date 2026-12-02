@@ -27,7 +27,7 @@ scipy==1.16.1
 tqdm==4.67.1
 triton>=2.1.0
 urllib3==2.8.0
-webdataset==0.2.48
+webdataset==0.2.111
 xformers==0.0.35
 facexlib==0.3.0
 k-diffusion==0.1.1.post1
