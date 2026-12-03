@@ -32,5 +32,5 @@ xformers==0.0.36
 facexlib==0.3.0
 k-diffusion==0.1.1.post1
 diffusers==0.38.0
-huggingface_hub==1.28.0
+huggingface_hub==1.33.0
 bitsandbytes==0.50.2
