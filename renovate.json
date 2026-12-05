@@ -27,5 +27,8 @@
       ],
       "allowedVersions": "<4.12"
     }
-  ]
+  ],
+  "prConcurrentLimit": 2,
+  "prHourlyLimit": 1,
+  "rebaseWhen": "conflicted"
 }
