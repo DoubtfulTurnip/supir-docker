@@ -2,5 +2,30 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>DoubtfulTurnip/.github:renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Review compatible PyTorch and torchvision releases together",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchPackageNames": [
+        "torch",
+        "torchvision"
+      ],
+      "groupName": "PyTorch and torchvision",
+      "minimumGroupSize": 2,
+      "automerge": false
+    },
+    {
+      "description": "Keep OpenCV compatible while NumPy 1.x is pinned",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchPackageNames": [
+        "opencv-python-headless"
+      ],
+      "allowedVersions": "<4.12"
+    }
   ]
 }
