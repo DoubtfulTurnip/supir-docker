@@ -5,6 +5,8 @@ from typing import Any, Callable, Optional
 import numpy as np
 import torch
 import torch.nn as nn
+import os
+
 from einops import rearrange
 from packaging import version
 
@@ -16,6 +18,9 @@ try:
 except:
     XFORMERS_IS_AVAILABLE = False
     print("no module 'xformers'. Processing without...")
+
+if os.environ.get("SUPIR_ATTENTION", "xformers").strip().lower() == "sdpa":
+    XFORMERS_IS_AVAILABLE = False
 
 from ...modules.attention import LinearAttention, MemoryEfficientCrossAttention
 
@@ -288,6 +293,8 @@ def make_attn(in_channels, attn_type="vanilla", attn_kwargs=None):
             f"as it is too expensive. Please install xformers via e.g. 'pip install xformers==0.0.16'"
         )
         attn_type = "vanilla-xformers"
+    if attn_type == "vanilla-xformers" and not XFORMERS_IS_AVAILABLE:
+        attn_type = "vanilla"
     print(f"making attention of type '{attn_type}' with {in_channels} in_channels")
     if attn_type == "vanilla":
         assert attn_kwargs is None

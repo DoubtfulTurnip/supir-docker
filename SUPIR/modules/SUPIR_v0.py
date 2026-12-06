@@ -32,6 +32,10 @@ try:
 except:
     XFORMERS_IS_AVAILBLE = False
 
+import os
+if os.environ.get("SUPIR_ATTENTION", "xformers").strip().lower() == "sdpa":
+    XFORMERS_IS_AVAILBLE = False
+
 
 # dummy replace
 def convert_module_to_f16(x):

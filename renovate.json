@@ -5,16 +5,17 @@
   ],
   "packageRules": [
     {
-      "description": "Review compatible PyTorch and torchvision releases together",
+      "description": "Review compatible PyTorch, torchvision and xformers releases together",
       "matchManagers": [
         "pip_requirements"
       ],
       "matchPackageNames": [
         "torch",
-        "torchvision"
+        "torchvision",
+        "xformers"
       ],
-      "groupName": "PyTorch and torchvision",
-      "minimumGroupSize": 2,
+      "groupName": "PyTorch stack",
+      "minimumGroupSize": 3,
       "automerge": false
     },
     {
@@ -26,6 +27,23 @@
         "opencv-python-headless"
       ],
       "allowedVersions": "<4.12"
+    },
+    {
+      "description": "Batch other routine Python updates into one PR to limit build bursts",
+      "matchManagers": [
+        "pip_requirements"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "excludePackageNames": [
+        "torch",
+        "torchvision",
+        "xformers"
+      ],
+      "groupName": "python dependencies",
+      "automerge": false
     }
   ],
   "prConcurrentLimit": 2,

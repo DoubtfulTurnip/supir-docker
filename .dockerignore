@@ -3,4 +3,6 @@
 models
 *.md
 assets
+tests
+.cursor
 .idea

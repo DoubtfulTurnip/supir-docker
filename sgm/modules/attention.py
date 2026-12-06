@@ -1,4 +1,5 @@
 import math
+import os
 from inspect import isfunction
 from typing import Any, Optional
 
@@ -12,7 +13,20 @@ from torch import nn
 
 if version.parse(torch.__version__) >= version.parse("2.0.0"):
     SDP_IS_AVAILABLE = True
-    from torch.backends.cuda import SDPBackend, sdp_kernel
+    try:
+        from torch.nn.attention import SDPBackend, sdpa_kernel as _sdpa_kernel
+
+        def sdp_kernel(enable_math=True, enable_flash=True, enable_mem_efficient=True):
+            backends = []
+            if enable_flash:
+                backends.append(SDPBackend.FLASH_ATTENTION)
+            if enable_mem_efficient:
+                backends.append(SDPBackend.EFFICIENT_ATTENTION)
+            if enable_math:
+                backends.append(SDPBackend.MATH)
+            return _sdpa_kernel(backends)
+    except ImportError:
+        from torch.backends.cuda import SDPBackend, sdp_kernel
 
     BACKEND_MAP = {
         SDPBackend.MATH: {
@@ -51,6 +65,9 @@ try:
 except:
     XFORMERS_IS_AVAILABLE = False
     print("no module 'xformers'. Processing without...")
+
+if os.environ.get("SUPIR_ATTENTION", "xformers").strip().lower() == "sdpa":
+    XFORMERS_IS_AVAILABLE = False
 
 from .diffusionmodules.util import checkpoint
 
@@ -506,6 +523,8 @@ class BasicTransformerSingleLayerBlock(nn.Module):
     ):
         super().__init__()
         assert attn_mode in self.ATTENTION_MODES
+        if attn_mode != "softmax" and not XFORMERS_IS_AVAILABLE:
+            attn_mode = "softmax"
         attn_cls = self.ATTENTION_MODES[attn_mode]
         self.attn1 = attn_cls(
             query_dim=dim,

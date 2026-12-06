@@ -12,4 +12,12 @@ services:
       HF_HUB_DOWNLOAD_TIMEOUT: ${HF_HUB_DOWNLOAD_TIMEOUT:-600}
       HF_MAX_WORKERS: ${HF_MAX_WORKERS:-2}
       HF_TOKEN: ${HF_TOKEN:-}
+      SUPIR_ATTENTION: ${SUPIR_ATTENTION:-xformers}
+      SUPIR_CACHE_CKPT: ${SUPIR_CACHE_CKPT:-0}
+      SUPIR_LLAVA_UNLOAD: ${SUPIR_LLAVA_UNLOAD:-0}
+      SUPIR_QUEUE_MAX: ${SUPIR_QUEUE_MAX:-8}
+      PYTORCH_CUDA_ALLOC_CONF: ${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
+    shm_size: "2gb"
+    security_opt:
+      - no-new-privileges:true
     gpus: all

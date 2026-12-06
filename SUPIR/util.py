@@ -50,6 +50,12 @@ def create_SUPIR_model(config_path, SUPIR_sign=None, load_default_setting=False)
         return model, default_setting
     return model
 
+def load_ckpt_by_sign(config_path, sign):
+    config = OmegaConf.load(config_path)
+    path = config.SUPIR_CKPT_F if sign == 'F' else config.SUPIR_CKPT_Q
+    return torch.load(path, map_location='cpu', weights_only=True)
+
+
 def load_QF_ckpt(config_path):
     config = OmegaConf.load(config_path)
     ckpt_F = torch.load(config.SUPIR_CKPT_F, map_location='cpu', weights_only=True)

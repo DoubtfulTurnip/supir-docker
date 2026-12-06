@@ -3,10 +3,12 @@ import os
 import gradio as gr
 from gradio_imageslider import ImageSlider
 import argparse
+import ast
 from SUPIR.util import HWC3, upscale_image, fix_resize, convert_dtype
 import numpy as np
 import torch
-from SUPIR.util import create_SUPIR_model, load_QF_ckpt
+from SUPIR.util import create_SUPIR_model, load_ckpt_by_sign
+from SUPIR.utils.devices import torch_gc
 from PIL import Image
 from llava.llava_agent import LLavaAgent
 from CKPT_PTH import LLAVA_MODEL_PATH
@@ -54,13 +56,33 @@ if args.use_tile_vae:
 model = model.to(SUPIR_device)
 model.first_stage_model.denoise_encoder_s1 = copy.deepcopy(model.first_stage_model.denoise_encoder)
 model.current_model = 'v0-Q'
-ckpt_Q, ckpt_F = load_QF_ckpt(args.opt)
+CACHE_CKPT = os.environ.get('SUPIR_CACHE_CKPT', '0') == '1'
+LLAVA_UNLOAD = os.environ.get('SUPIR_LLAVA_UNLOAD', '0') == '1'
+_ckpt_cache = {}
+
+
+def get_ckpt(sign):
+    if sign in _ckpt_cache:
+        return _ckpt_cache[sign]
+    ckpt = load_ckpt_by_sign(args.opt, sign)
+    if CACHE_CKPT:
+        _ckpt_cache[sign] = ckpt
+    return ckpt
 
 # load LLaVA
-if use_llava:
-    llava_agent = LLavaAgent(LLAVA_MODEL_PATH, device=LLaVA_device, load_8bit=args.load_8bit_llava, load_4bit=False)
-else:
-    llava_agent = None
+llava_agent = None
+
+
+def get_llava_agent():
+    global llava_agent
+    if llava_agent is None:
+        llava_agent = LLavaAgent(LLAVA_MODEL_PATH, device=LLaVA_device, load_8bit=args.load_8bit_llava,
+                                 load_4bit=False)
+    return llava_agent
+
+
+if use_llava and not LLAVA_UNLOAD:
+    get_llava_agent()
 
 def stage1_process(input_image, gamma_correction):
     torch.cuda.set_device(SUPIR_device)
@@ -83,7 +105,11 @@ def llave_process(input_image, temperature, top_p, qs=None):
     if use_llava:
         LQ = HWC3(input_image)
         LQ = Image.fromarray(LQ.astype('uint8'))
-        captions = llava_agent.gen_image_caption([LQ], temperature=temperature, top_p=top_p, qs=qs)
+        global llava_agent
+        captions = get_llava_agent().gen_image_caption([LQ], temperature=temperature, top_p=top_p, qs=qs)
+        if LLAVA_UNLOAD:
+            llava_agent = None
+            torch_gc()
     else:
         captions = ['LLaVA is not available. Please add text manually.']
     return captions[0]
@@ -104,11 +130,11 @@ def stage2_process(input_image, prompt, a_prompt, n_prompt, num_samples, upscale
     if model_select != model.current_model:
         if model_select == 'v0-Q':
             print('load v0-Q')
-            model.load_state_dict(ckpt_Q, strict=False)
+            model.load_state_dict(get_ckpt('Q'), strict=False)
             model.current_model = 'v0-Q'
         elif model_select == 'v0-F':
             print('load v0-F')
-            model.load_state_dict(ckpt_F, strict=False)
+            model.load_state_dict(get_ckpt('F'), strict=False)
             model.current_model = 'v0-F'
     input_image = HWC3(input_image)
     input_image = upscale_image(input_image, upscale, unit_resolution=32,
@@ -137,6 +163,8 @@ def stage2_process(input_image, prompt, a_prompt, n_prompt, num_samples, upscale
     x_samples = (einops.rearrange(samples, 'b c h w -> b h w c') * 127.5 + 127.5).cpu().numpy().round().clip(
         0, 255).astype(np.uint8)
     results = [x_samples[i] for i in range(num_samples)]
+    del samples, LQ
+    torch_gc()
 
     if args.log_history:
         os.makedirs(f'./history/{event_id[:5]}/{event_id[5:]}', exist_ok=True)
@@ -180,7 +208,7 @@ def load_and_reset(param_setting):
 def submit_feedback(event_id, fb_score, fb_text):
     if args.log_history:
         with open(f'./history/{event_id[:5]}/{event_id[5:]}/logs.txt', 'r') as f:
-            event_dict = eval(f.read())
+            event_dict = ast.literal_eval(f.read())
         f.close()
         event_dict['feedback'] = {'score': fb_score, 'text': fb_text}
         with open(f'./history/{event_id[:5]}/{event_id[5:]}/logs.txt', 'w') as f:
@@ -211,7 +239,10 @@ The service is a research preview intended for non-commercial use only, subject 
 """
 
 
-block = gr.Blocks(title='SUPIR').queue()
+block = gr.Blocks(title='SUPIR').queue(
+    max_size=int(os.environ.get('SUPIR_QUEUE_MAX', '8')),
+    default_concurrency_limit=1,
+)
 with block:
     with gr.Row():
         gr.Markdown(title_md)

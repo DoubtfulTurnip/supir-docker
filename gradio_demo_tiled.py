@@ -3,6 +3,15 @@ import os
 import gradio as gr
 from gradio_imageslider import ImageSlider
 import argparse
+
+import ast
+
+
+def safe_literal(text):
+    try:
+        return ast.literal_eval(text)
+    except (ValueError, SyntaxError):
+        return text
 from SUPIR.util import HWC3, upscale_image, fix_resize, convert_dtype
 import numpy as np
 import torch
@@ -144,7 +153,7 @@ def stage2_process(input_image, prompt, a_prompt, n_prompt, num_samples, upscale
     LQ = LQ / 255 * 2 - 1
     LQ = torch.tensor(LQ, dtype=torch.float32).permute(2, 0, 1).unsqueeze(0).to(SUPIR_device)[:, :3, :, :]
     if use_llava:
-        captions = [eval(prompt)]
+        captions = [safe_literal(prompt)]
     else:
         captions = ['']
 
@@ -202,7 +211,7 @@ def load_and_reset(param_setting):
 def submit_feedback(event_id, fb_score, fb_text):
     if args.log_history:
         with open(f'./history/{event_id[:5]}/{event_id[5:]}/logs.txt', 'r') as f:
-            event_dict = eval(f.read())
+            event_dict = ast.literal_eval(f.read())
         f.close()
         event_dict['feedback'] = {'score': fb_score, 'text': fb_text}
         with open(f'./history/{event_id[:5]}/{event_id[5:]}/logs.txt', 'w') as f:

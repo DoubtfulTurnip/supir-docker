@@ -82,6 +82,18 @@ access, since the image is private.
 
 ## Updating dependencies
 
-Dependabot is configured for pip, GitHub Actions, and the base Docker image
+Renovate is configured for pip, GitHub Actions, and the base Docker image
 (weekly). Review and merge its PRs; the GHCR build runs automatically on
 merge to `main`.
+
+
+## Runtime options
+
+Set these in `.env` (see `.env.example`):
+
+| Variable | Default | Effect |
+|---|---|---|
+| `SUPIR_ATTENTION` | `xformers` | `sdpa` uses PyTorch built-in attention and does not need xformers. Outputs should match closely but have not been compared on every GPU. |
+| `SUPIR_CACHE_CKPT` | `0` | `1` keeps both SUPIR checkpoints in host RAM after first load. `0` loads a checkpoint only when selected, which saves several GB of RAM. |
+| `SUPIR_LLAVA_UNLOAD` | `0` | `1` frees LLaVA from VRAM after each caption and reloads it on the next one. Helps on smaller GPUs but makes captioning slower. |
+| `SUPIR_QUEUE_MAX` | `8` | Maximum queued requests. Jobs run one at a time. |

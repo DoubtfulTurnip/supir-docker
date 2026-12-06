@@ -70,11 +70,14 @@ from diffusers.utils.import_utils import is_xformers_available
 
 import SUPIR.utils.devices as devices
 
+import os
+
 try:
     import xformers
     import xformers.ops
+    _USE_XFORMERS = os.environ.get("SUPIR_ATTENTION", "xformers").strip().lower() != "sdpa"
 except ImportError:
-    pass
+    _USE_XFORMERS = False
 
 sd_flag = True
 
@@ -361,7 +364,7 @@ def attn2task(task_queue, net):
     else:
         task_queue.append(('store_res', lambda x: x))
         task_queue.append(('pre_norm', net.norm))
-        if is_xformers_available:
+        if _USE_XFORMERS:
             # task_queue.append(('attn', lambda x, net=net: attn_forward_new_xformers(net, x)))
             task_queue.append(
                 ('attn', lambda x, net=net: xformer_attn_forward(net, x)))
