@@ -37,13 +37,13 @@
         "minor",
         "patch"
       ],
-      "excludePackageNames": [
-        "torch",
-        "torchvision",
-        "xformers"
-      ],
       "groupName": "python dependencies",
-      "automerge": false
+      "automerge": false,
+      "matchPackageNames": [
+        "!torch",
+        "!torchvision",
+        "!xformers"
+      ]
     }
   ],
   "prConcurrentLimit": 2,
