@@ -97,3 +97,16 @@ Set these in `.env` (see `.env.example`):
 | `SUPIR_CACHE_CKPT` | `0` | `1` keeps both SUPIR checkpoints in host RAM after first load. `0` loads a checkpoint only when selected, which saves several GB of RAM. |
 | `SUPIR_LLAVA_UNLOAD` | `0` | `1` frees LLaVA from VRAM after each caption and reloads it on the next one. Helps on smaller GPUs but makes captioning slower. |
 | `SUPIR_QUEUE_MAX` | `8` | Maximum queued requests. Jobs run one at a time. |
+| `SUPIR_MAX_MEGAPIXELS` | `0` | Rejects a job with a clear message if its output would exceed this size. `0` means no limit. |
+| `SUPIR_HISTORY_MAX` | `200` | Saved results kept in `./history`; oldest are deleted first. `0` keeps everything. |
+| `SUPIR_SIMPLE_MAX_SIDE` | `4096` | In the Simple tab, enlargement is reduced automatically so the longest side stays under this many pixels. |
+| `SUPIR_AUTH` | empty | `user:password` enables a login on the web UI. Recommended if you expose the port beyond localhost. |
+
+## Web UI notes
+
+The app opens on a **Simple** tab: add a photo, choose how it should look and how big it should be, then press **Enhance my photo**. Everything else lives in the **Advanced** tab.
+
+- **Run all steps** does Stage 1, then LLaVA captioning (skipped if you already typed a prompt), then Stage 2.
+- Choosing **Quality** or **Fidelity** in Param Setting applies that preset and selects the matching model (v0-Q or v0-F). This overwrites the prompt and slider fields, as Reset Param does.
+- The **Last run** box shows time, output size, the seed actually used and the model. Set the Seed slider to that value to repeat a result; negative values pick a random seed.
+- If the GPU runs out of memory you get a message with suggestions instead of a stack trace.

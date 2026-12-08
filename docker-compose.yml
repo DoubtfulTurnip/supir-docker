@@ -7,6 +7,7 @@ services:
       - "127.0.0.1:3001:6688"
     volumes:
       - "./models:/workspace/models"
+      - "./history:/workspace/history"
     environment:
       SUPIR_SKIP_MODEL_DOWNLOAD: ${SUPIR_SKIP_MODEL_DOWNLOAD:-0}
       HF_HUB_DOWNLOAD_TIMEOUT: ${HF_HUB_DOWNLOAD_TIMEOUT:-600}
@@ -16,6 +17,10 @@ services:
       SUPIR_CACHE_CKPT: ${SUPIR_CACHE_CKPT:-0}
       SUPIR_LLAVA_UNLOAD: ${SUPIR_LLAVA_UNLOAD:-0}
       SUPIR_QUEUE_MAX: ${SUPIR_QUEUE_MAX:-8}
+      SUPIR_MAX_MEGAPIXELS: ${SUPIR_MAX_MEGAPIXELS:-0}
+      SUPIR_HISTORY_MAX: ${SUPIR_HISTORY_MAX:-200}
+      SUPIR_AUTH: ${SUPIR_AUTH:-}
+      SUPIR_SIMPLE_MAX_SIDE: ${SUPIR_SIMPLE_MAX_SIDE:-4096}
       PYTORCH_CUDA_ALLOC_CONF: ${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
     shm_size: "2gb"
     security_opt:
