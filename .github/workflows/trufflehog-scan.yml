@@ -1,9 +1,14 @@
 name: Secret scan
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  schedule:
+    - cron: "8 18 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   trufflehog:
