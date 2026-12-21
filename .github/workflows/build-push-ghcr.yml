@@ -4,9 +4,21 @@ on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
+    # Tag releases are not filtered; main still publishes runtime changes.
+    paths-ignore:
+      - ".github/**"
+      - "tests/**"
+      - "assets/**"
+      - "*.md"
+      - ".gitignore"
+      - ".env.example"
+      - "docker-compose.yml"
+      - "renovate.json"
   pull_request:
     branches: [main]
+    # Ordinary code/documentation PRs use Smoke checks and Secret scan.
     paths:
+      - .dockerignore
       - Dockerfile
       - docker/**
       - requirements*.txt
@@ -16,9 +28,72 @@ concurrency:
   group: ghcr-build-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+permissions:
+  contents: read
+
 jobs:
+  dependency-resolve:
+    name: Resolve Python dependencies (no image build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Resolve dependency metadata before the CUDA build
+        # Match Docker's Python 3.12 and amd64 Linux. Wheels or static metadata
+        # are preferred; source metadata is needed by openai-clip.
+        # Check the deliberate no-deps Pillow overlay in a separate resolution.
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.9.11
+          uv pip compile requirements.txt \
+            --python-version 3.12 --python-platform x86_64-manylinux_2_39 \
+            --no-sources --quiet --output-file "$RUNNER_TEMP/supir-resolved.txt"
+          uv pip compile requirements-pillow.txt \
+            --python-version 3.12 --python-platform x86_64-manylinux_2_39 \
+            --no-sources --quiet --output-file "$RUNNER_TEMP/supir-pillow-resolved.txt"
+  validate:
+    name: Validate Docker image (read-only)
+    needs: dependency-resolve
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      DOCKER_BUILD_SUMMARY: "false"
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Free up runner disk space
+        uses: jlumbroso/free-disk-space@cf1e78c50ca91e757bab3edc229027eebfc07871 # main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: true
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - name: Build without pushing or exporting cache
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=build
   build:
-    uses: DoubtfulTurnip/.github/.github/workflows/docker-build-ghcr.yml@3038430db4d046feec65e21a8e18f2d3cb83bd17
+    needs: dependency-resolve
+    if: ${{ (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
+    uses: DoubtfulTurnip/.github/.github/workflows/docker-build-ghcr.yml@ad393a78034998b8551c44b1beaa6ebb68dcfba0
     with:
       free-disk-space: true
     permissions:
