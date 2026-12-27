@@ -12,6 +12,6 @@ concurrency:
 
 jobs:
   trufflehog:
-    uses: DoubtfulTurnip/.github/.github/workflows/trufflehog-scan.yml@ad393a78034998b8551c44b1beaa6ebb68dcfba0 # reviewed shared workflow
+    uses: DoubtfulTurnip/.github/.github/workflows/trufflehog-scan.yml@15c83e651a6a6386c422066c362abd43fb40bc1e # main
     permissions:
       contents: read
