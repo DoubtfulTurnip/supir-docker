@@ -1,4 +1,4 @@
-# supir-docker
+# SUPIR Docker
 
 Docker build for [SUPIR](https://github.com/Fanghua-Yu/SUPIR) (Scaling Up to
 Excellence: Practicing Model Scaling for Photo-Realistic Image Restoration
@@ -8,6 +8,23 @@ In the Wild), based on Matt's fork of the original project. See
 This repo is the single source of truth for building and running SUPIR as a
 container. It supersedes the old `supir-docker-build` and
 `supir-docker-runpod` repos.
+
+**Private repository** · Container build · [CI workflow](.github/workflows/build-push-ghcr.yml) · [Licence](LICENSE)
+
+## About this project
+
+I maintain this private container integration primarily for my own use, with substantial help from AI on the packaging and maintenance. The original SUPIR research and implementation are the work of the authors credited below. Feedback is welcome.
+
+## Contents
+
+- [About this project](#about-this-project)
+- [What's in here](#whats-in-here)
+- [Credits and licence](#credits-and-licence)
+- [Running under WSL 2](#running-under-wsl-2)
+- [Pulling the built image](#pulling-the-built-image)
+- [Updating dependencies](#updating-dependencies)
+- [Runtime options](#runtime-options)
+- [Web UI notes](#web-ui-notes)
 
 ## What's in here
 
@@ -19,7 +36,10 @@ container. It supersedes the old `supir-docker-build` and
 - `.github/workflows/build-push-ghcr.yml` — CI: builds, scans with Trivy,
   and pushes the image to GHCR on every merge to `main`
 
-## Licence note
+## Credits and licence
+
+The original [SUPIR project](https://github.com/Fanghua-Yu/SUPIR) and [research paper](https://arxiv.org/abs/2401.13627) are by Fanghua Yu, Jinjin Gu, Zheyuan Li, Jinfan Hu, Xiangtao Kong, Xintao Wang, Jingwen He, Yu Qiao and Chao Dong. Copyright and licence rights are held by SupPixel Pty Ltd as stated in the original [SUPIR Software License Agreement](LICENSE). This repository adds container packaging and deployment changes; see [upstream notes](UPSTREAM_NOTES.md).
+
 
 SUPIR's licence permits non-commercial use only, and treats the model
 weights as the licensor's proprietary property. This repo does **not** bake
