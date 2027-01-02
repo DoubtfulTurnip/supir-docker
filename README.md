@@ -9,11 +9,11 @@ This repo is the single source of truth for building and running SUPIR as a
 container. It supersedes the old `supir-docker-build` and
 `supir-docker-runpod` repos.
 
-**Private repository** · Container build · [CI workflow](.github/workflows/build-push-ghcr.yml) · [Licence](LICENSE)
+**Public source repository** · Container build · [CI workflow](.github/workflows/build-push-ghcr.yml) · [Licence](LICENSE)
 
 ## About this project
 
-I maintain this private container integration primarily for my own use, with substantial help from AI on the packaging and maintenance. The original SUPIR research and implementation are the work of the authors credited below. Feedback is welcome.
+I maintain this container integration primarily for my own use, with substantial help from AI on the packaging and maintenance. The original SUPIR research and implementation are the work of the authors credited below. Feedback is welcome.
 
 ## Contents
 
@@ -34,7 +34,8 @@ I maintain this private container integration primarily for my own use, with sub
   container start, then launches the Gradio webui
 - `docker-compose.yml` — local run configuration
 - `.github/workflows/build-push-ghcr.yml` — CI: builds, scans with Trivy,
-  and pushes the image to GHCR on every merge to `main`
+  and pushes the image to GHCR on eligible `main` changes, version tags or
+  a manual default-branch build
 
 ## Credits and licence
 
@@ -44,9 +45,9 @@ The original [SUPIR project](https://github.com/Fanghua-Yu/SUPIR) and [research 
 SUPIR's licence permits non-commercial use only, and treats the model
 weights as the licensor's proprietary property. This repo does **not** bake
 model weights into the built image: they're downloaded at container start
-into a volume mount instead. The image published to
-`ghcr.io/doubtfulturnip/supir-docker` is kept **private** for the same
-reason. Keep it that way unless the licence terms change.
+into a volume mount instead. Source availability does not establish access
+rights to the GHCR package or the proprietary model components. Verify
+package access and comply with the upstream licence.
 
 ## Running under WSL 2
 
@@ -97,8 +98,8 @@ weights again.
 docker pull ghcr.io/doubtfulturnip/supir-docker:latest
 ```
 
-Requires authenticating to GHCR with a token that has `read:packages`
-access, since the image is private.
+If the GHCR package requires authentication, use an authorised token with
+`read:packages` access.
 
 ## Updating dependencies
 
